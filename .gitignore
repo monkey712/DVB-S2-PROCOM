@@ -1,0 +1,30 @@
+# Local editor state
+/.vscode/
+
+# Vitis/AIE and host build state
+/build/
+/debug/
+/.Xil/
+/Work/
+/aiesimulator_output/
+/x86simulator_output/
+**/aiesimulator_output/
+**/x86simulator_output/
+/.AIE_SIM_CMD_LINE_OPTIONS
+/Map_Report.csv
+/libadf.a
+/sol.db
+/pl_sample_counts
+/throughput_info.json
+/ISS_RPC_SERVER_PORT
+/*.log
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Run outputs; keep explicitly archived evidence
+/results/*
+!/results/archive/
+!/results/archive/**
+/results/archive/**/aiesimulator_output/

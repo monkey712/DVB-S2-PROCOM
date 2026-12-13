@@ -1,0 +1,89 @@
+                                           AI Engine Simulator
+                                     Version 2025.2 (linux64-bit)
+                                     SW Build 6299465 on 2025-11-14-04:55:48
+                          Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+                          Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+AIEMLv2sim feature license is found.
+INFO: Executing config: /home/tvnn/Projects/LDPC_Versal_Project/01_PROCOM/build/layered_f32_oms/config/scsim_config.json
+set use_simple_noc to: 1
+Loading device config from: /home/tvnn/Xilinx/2025.2/Vitis/aietools/data/aie2ps/devices/XC2VE3858.json
+[INFO] AIE Frequency: 1.25e+09 Hz 
+Removed previously generated option file
+AIE_WORK_DIR = /home/tvnn/Projects/LDPC_Versal_Project/01_PROCOM/build/layered_f32_oms
+Initializing AIE driver...
+Initializing ADF API...
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+IP-INFO: [ps_i3_ps_main] IP loaded.
+WARNING::[ XTLM::751 ] Deprecated.! Please instantiate Memory Manager with this pointer (sc_module pointer).
+Warning: ps_lib_path is empty, And supported simulators are XSIM, RIVIERA, XCELIUM, VCS and QUESTA
+
+Info: DEVICE FILE: /home/tvnn/Xilinx/2025.2/Vitis/aietools/data/aie2ps/devices/XC2VE3858.json
+
+Info: AIE SOLUTION FILE: /home/tvnn/Projects/LDPC_Versal_Project/01_PROCOM/build/layered_f32_oms/arch/aieshim_solution.aiesol
+ AIE CLUSTER LIB PATH : libaie2ps_cluster_msm_v1_0_0.osci.so
+Disable unused tiles
+xpe directory: /home/tvnn/Projects/LDPC_Versal_Project/01_PROCOM/build/layered_f32_oms
+Found xpe file /home/tvnn/Projects/LDPC_Versal_Project/01_PROCOM/build/layered_f32_oms/reports/test_oms_layered_simd_f32.xpe
+Enabling row 0 23
+Enabling row 1 23
+Enabling row 2 23
+Enabling row 2 24
+[AIESIM_OPTIONS]: aiesim_options file path /home/tvnn/Projects/LDPC_Versal_Project/01_PROCOM/results/layered_f32_oms/basic/aiesimulator_output/aiesim_options.txt
+[INFO]: AIE Cycle-accurate Model
+INFO: Running AIE2PS MTMODEL Simulation with 1 threads
+[INFO]: Disable Unused Memory Tiles 
+[INFO]: NPI constructed 
+AIE2PS ISS r1p4
+ISS disables unused tiles
+Iss used row and col 0 23
+Iss used row and col 1 23
+Iss used row and col 2 23
+Iss used row and col 2 24
+[INFO]: Array constructed 
+[INFO]: About to construct Shimsouth 
+[INFO]: South Shim constructed 
+[INFO]: mem_row constructed 
+ Enable uC Fast Dma 0
+--------------------------------------------------------------------------------------------------
+SLAVE STREAM INFO:  | Port Name         | Port Width        | Stream Type       | Channel Index     
+                    | S00_AXIS          | 32                | PL STREAM         | 192               
+--------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------
+MASTER STREAM INFO: | Port Name         | Port Width        | Stream Type       | Channel Index     
+                    | M00_AXIS          | 32                | PL STREAM         | 144               
+--------------------------------------------------------------------------------------------------
+Using new arbitration logic
+Enabled fast PM writes.
+Enabled fast DM writes.
+IP-INFO: Starting to send data from file: ./data/input_node_major_f32.csv
+Starting to receive data into file: /home/tvnn/Projects/LDPC_Versal_Project/01_PROCOM/results/layered_f32_oms/basic/aiesimulator_output/data/frame_simd_f32_output.csv
+IP-INFO: [ps_i3_ps_main] IP started.
+Loading elfs of graph topGraph...
+Initializing graph topGraph...
+Resetting cores of graph topGraph...
+Configuring DMAs of graph topGraph...
+Configuring PL-Interface for graph topGraph...
+Set 2 iterations for the core(s) of graph topGraph
+Enabling core(s) of graph topGraph
+Waiting for core(s) of graph topGraph to finish execution ...
+core(s) are done executing
+[INFO] : End of File ./data/input_node_major_f32.csv reached. Number of samples processed = 32768.
+Exiting!
+Cores are done executing but the simulation will run for some more cycles to allow PLIO to be flushed
+Stopping Simulator.
+
+Info: /OSCI/SystemC: Simulation stopped by user.
+--------------------------------------------------------------------------------
+| Intf Type   | Port Name                          | Type  | Throughput(MBps)  |
+--------------------------------------------------------------------------------
+| plio        | FrameSimdF32In                     | IN    | 95.16             |
+|             | FrameSimdF32Out                    | OUT   | 95.10             |
+
+Stopping the simulator. It may take around 3 minutes to completely exit the AIE Simulator. Please wait.
+IP-INFO: deleting ip PSIP_ps_i3 
+IP-INFO: deleting packet ip 
+IP-INFO: deleting packet ip 
+[INFO] : Simulation Finished, Sim result: 0 Total Simulation time 694902404 ps, Wall clock time 1770.36 s 
+AIEMLv2sim feature license is released.

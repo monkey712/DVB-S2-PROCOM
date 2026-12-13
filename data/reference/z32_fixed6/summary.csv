@@ -1,0 +1,5 @@
+EbN0_dB,frames,sweeps,frame_errors,coded_bit_errors,information_bit_errors,syndrome_valid,wrong_valid,input_clips,state_i16_exceeded,arithmetic_i16_exceeded,max_APP,max_q,max_R,max_updated,max_delta,max_sub_then_add
+0,256,6,256,9787,4791,0,0,0,0,0,121,116,44,121,35,116
+2,256,6,113,2457,1158,143,0,0,0,0,27372,18623,11994,27372,8537,20052
+4,256,6,0,0,0,256,0,0,192,192,89108,61429,41158,89108,28424,65569
+6,256,6,0,0,0,256,0,0,256,256,180503,123014,81844,180503,56314,132966
