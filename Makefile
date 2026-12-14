@@ -70,11 +70,14 @@ help:
 	  '' \
 	  'Offline Host Verification (No Vitis license required):' \
 	  '  make host-tests' \
+	  '  make test-demapper       Verify the 16APSK fixture and host LDPC decoding' \
 	  '  make prepare-data        Recreate the PLIO input from data/reference' \
 	  '' \
 	  'AIE-ML v2 Hardware Compile & Simulation (Requires Vitis on school server):' \
 	  '  make compile-f32          Compile ADF graph for VEK385 (vek385_base)' \
 	  '  make simulate-f32         Run cycle-accurate aiesimulator' \
+	  '  make x86sim-demapper     Verify receiver graph in x86simulator' \
+	  '  make simulate-demapper   Verify receiver graph in aiesimulator' \
 	  '  make profile-f32          Collect instruction/function profile' \
 	  '  make debug-f32            Extract assembly (.lst), map, and dependency graph' \
 	  '  make clean                Remove generated build/sim artifacts; keep results' \
@@ -136,3 +139,43 @@ debug-f32: FORCE check-aie-env check-f32-batches prepare-data
 	  aiecompiler --target=hw $(AIE_FLAGS) $(GGRAPH_FLAGS) \
 	  --Xpreproc=-DLDPC_FRAME_SIMD_F32_BATCHES=$(F32_BATCHES) \
 	  --workdir=$(BUILD_DIR)/layered_f32_oms_debug $(LAYERED_F32_GRAPH)
+
+# Standalone receiver test. Keep PLIO and simulator state separate from LDPC.
+RX_DIR := $(BUILD_DIR)/demapper
+RX_GRAPH := $(AIE_SRC_DIR)/test_demapper_deinterleaver_simd.cpp
+RX_CHECK := $(SCRIPT_DIR)/check_demapper.py
+
+.PHONY: test-demapper x86sim-demapper simulate-demapper
+test-demapper:
+	mkdir -p $(RX_DIR)
+	$(CXX) -std=c++17 -O2 -Wall -Wextra -I$(PROJ_DIR)/L1/include/aie \
+	  $(L1_TEST_DIR)/test_demapper_deinterleaver_ldpc.cpp -o $(RX_DIR)/decoder
+	cd $(RX_DIR) && python3 $(RX_CHECK) ./decoder
+
+# Some Linux distributions keep asm/ only under the multiarch include path.
+# Expose only asm/ to the bundled compiler to avoid mixing libc headers.
+ifeq ($(wildcard /usr/include/asm),)
+ifneq ($(wildcard /usr/include/x86_64-linux-gnu/asm/errno.h),)
+x86sim-demapper simulate-demapper: export CPLUS_INCLUDE_PATH := $(RX_DIR)/headers$(if $(CPLUS_INCLUDE_PATH),:$(CPLUS_INCLUDE_PATH))
+x86sim-demapper simulate-demapper: $(RX_DIR)/headers/asm
+$(RX_DIR)/headers/asm:
+	mkdir -p $(@D)
+	ln -s /usr/include/x86_64-linux-gnu/asm $@
+endif
+endif
+
+RX_HW_FRAMES ?= 4
+x86sim-demapper: RX_COUNT := 128
+simulate-demapper: RX_COUNT := $(RX_HW_FRAMES)
+x86sim-demapper: RX_TARGET := x86sim
+x86sim-demapper: RX_SIM := x86simulator
+simulate-demapper: RX_TARGET := hw
+simulate-demapper: RX_SIM := aiesimulator
+x86sim-demapper simulate-demapper: check-aie-env test-demapper
+	@[[ "$(RX_COUNT)" =~ ^[1-9][0-9]{0,2}$$ && "$(RX_COUNT)" -le 128 ]] || { echo "RX_HW_FRAMES must be in [1,128]"; exit 1; }
+	mkdir -p $(RX_DIR)/$(RX_TARGET)
+	cd $(RX_DIR)/$(RX_TARGET) && \
+	  head -n $$((64 * $(RX_COUNT))) $(DATA_DIR)/reference/demapper_modcod18/iq.txt > iq.txt && \
+	  aiecompiler --target=$(RX_TARGET) $(AIE_FLAGS) --Xpreproc=-DRX_SIM_FRAMES=$(RX_COUNT) $(RX_GRAPH) && \
+	  $(RX_SIM) --pkg-dir=Work && \
+	  python3 $(RX_CHECK) ../decoder $(RX_SIM)_output/llr.txt --frames $(RX_COUNT)
