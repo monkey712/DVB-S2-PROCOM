@@ -54,6 +54,46 @@ The LDPC input/output contract for integration with the other DVB-S2 blocks
 still needs to be agreed by the team: frame size and code rate, LLR sign and
 quantization, bit order, and stream framing.
 
+## Standalone 16APSK receiver test
+
+The L2 receive graph connects the L1 demapper and deinterleaver kernels.
+The L3 test runs one 256-bit codeword per graph iteration. This fixture uses
+MODCOD 18 constellation geometry with the first 128 CCSDS test words in
+`data/reference/z32_fixed6/transmitted_bits.txt`. It exercises the team's
+short-code prototype. It does not implement full DVB-S2 FEC framing.
+
+Run from the repository root. The two simulator targets require Vitis 2025.2
+and use the same `PLATFORM_XPFM` as the LDPC build.
+
+```bash
+make test-demapper
+make x86sim-demapper
+make simulate-demapper                         # quick hardware simulation, 4 frames
+make simulate-demapper RX_HW_FRAMES=128        # optional full hardware simulation
+```
+
+The host test checks the clean IQ fixture against the reference bits and
+computes max-log LLRs from squared Euclidean distances. Host and x86 tests use
+128 frames (32,768 LLRs). Hardware simulation uses the first 4 frames
+(1,024 LLRs) by default. Set `RX_HW_FRAMES` from 1 to 128 to select a
+different prefix. Each simulator test compares every requested LLR to
+the reference before running the scalar and wide LDPC decoders. Outputs stay under `build/demapper/`, with separate
+`x86sim/` and `hw/` directories. The existing LDPC input file is unchanged.
+
+Test interface (pending team agreement):
+
+- Input is 64 signed Q12 I/Q pairs per frame. For symbol s the four label
+  bits, MSB first, are codeword positions s, s+64, s+128 and s+192.
+- Output is frame-major signed int16. Positive favors 0, negative favors 1.
+  For this fixture divide the minimum squared distance for bit 1 minus
+  that for bit 0 (in integer IQ units) by 2^19. Round to nearest with
+  ties away from zero and clip to [-12, 12].
+- The graph writes raw PLIO text. The checker converts it to `ldpc_input.csv`
+  with the team's `plio_io.py`. Each row holds LLRs 2j and 2j+1 in order,
+  TKEEP=-1 and TLAST=1 only on the last row of the selected file.
+  The 4-frame output is for quick checks. Use 128 frames for the default
+  four-batch LDPC input.
+
 ## Team Git workflow
 
 Use one shared repository for the project. Each contributor clones it and works
